@@ -1,0 +1,21 @@
+# Development transcript and traces (submitted separately, never committed)
+/log.txt
+/agent-trace/
+
+# Generated submission artifacts
+*.zip
+/output.csv
+/submission-stage/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+
+# Agent run traces and scratch outputs
+code/runs/
