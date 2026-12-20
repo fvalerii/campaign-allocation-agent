@@ -12,7 +12,7 @@
 ---
 
 <p align="center">
-  <img src="./assets/hackerrank-orchestratte-dec26.png" alt="HackerRank Orchestrate Certificate" width="600"/>
+  <img src="./assets/hackerrank-orchestrate-dec26.png" alt="HackerRank Orchestrate Certificate" width="600"/>
 </p>
 *HackerRank Orchestrate Hackathon (December 2026) - Bronze Medal (Ranked 542 / 4.448)*
 
