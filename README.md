@@ -1,12 +1,22 @@
 # Campaign allocation agent ("Are the Campaigns Working?")
 
+
+![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg?style=flat-square&logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-Agentic%20Framework-FF6F61?style=flat-square)
+![Claude / Gemini Vision](https://img.shields.io/badge/Claude%20%7C%20Gemini-Multimodal%20Vision-8A2BE2?style=flat-square)
+![Pydantic](https://img.shields.io/badge/Pydantic-Data%20Validation-e92063?style=flat-square)
+![HackerRank](https://img.shields.io/badge/HackerRank-Bronze%20Medal-CD7F32?style=flat-square&logo=hackerrank&logoColor=white)
+
 My solution to the HackerRank Orchestrate December 2026 challenge "Are the Campaigns Working?". The original challenge brief is in [`CHALLENGE.md`](CHALLENGE.md) and the full contract in [`problem_statement.md`](problem_statement.md). The supplied synthetic dataset is in `dataset/`.
 
+---
 
 <p align="center">
   <img src="./assets/hackerrank_certificate.png" alt="HackerRank Orchestrate Certificate" width="600"/>
 </p>
-*HackerRank Orchestrate Hackathon (December 2026) (Ranked 542 / 4.448)*
+*HackerRank Orchestrate Hackathon (December 2026) Bronze Medal (Ranked 542 / 4.448)*
+
+---
 
 This is an LLM tool-use agent. For each marketing request it:
 - retrieves the client's brief, case scopes, delivery and outcome reports, ad limits, completed A/B comparisons, video segment metrics and creatives, all filtered to the request's `as_of` cutoff;
