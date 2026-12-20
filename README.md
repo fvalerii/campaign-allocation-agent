@@ -1,13 +1,13 @@
-# Campaign allocation agent ("Are the Campaigns Working?")
+# Campaign Allocation Agent — "Are the Campaigns Working?"
 
-
-![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg?style=flat-square&logo=python&logoColor=white)
-![LangGraph](https://img.shields.io/badge/LangGraph-Agentic%20Framework-FF6F61?style=flat-square)
-![Claude / Gemini Vision](https://img.shields.io/badge/Claude%20%7C%20Gemini-Multimodal%20Vision-8A2BE2?style=flat-square)
-![Pydantic](https://img.shields.io/badge/Pydantic-Data%20Validation-e92063?style=flat-square)
-![HackerRank](https://img.shields.io/badge/HackerRank-Bronze%20Medal-CD7F32?style=flat-square&logo=hackerrank&logoColor=white)
-
-My solution to the HackerRank Orchestrate December 2026 challenge "Are the Campaigns Working?". The original challenge brief is in [`CHALLENGE.md`](CHALLENGE.md) and the full contract in [`problem_statement.md`](problem_statement.md). The supplied synthetic dataset is in `dataset/`.
+![HackerRank Orchestrate](https://img.shields.io/badge/HackerRank_Orchestrate-Dec_2026-00EA64?style=flat-square&logo=hackerrank&logoColor=white)
+![Bronze Medal](https://img.shields.io/badge/Bronze_Medal-542_%2F_4%2C448-CD7F32?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
+![Claude Sonnet 5.5](https://img.shields.io/badge/Claude-Sonnet_5.5-D97757?style=flat-square&logo=anthropic&logoColor=white)
+![Verified Cases](https://img.shields.io/badge/Verified_Cases-500_%2F_500-22C55E?style=flat-square)
+![Calibration](https://img.shields.io/badge/Calibration_Sets-35_%2F_35-2563EB?style=flat-square)
+![Unit Tests](https://img.shields.io/badge/Unit_Tests-68_Passing-22C55E?style=flat-square)
+![API Cost](https://img.shields.io/badge/Total_API_Cost-%2423.92-64748B?style=flat-square)
 
 ---
 
@@ -18,6 +18,8 @@ My solution to the HackerRank Orchestrate December 2026 challenge "Are the Campa
 
 ---
 
+My solution to the **HackerRank Orchestrate December 2026** challenge *"Are the Campaigns Working?"*. The original challenge brief is in [`CHALLENGE.md`](CHALLENGE.md), the full contract is in [`problem_statement.md`](problem_statement.md), and the supplied synthetic dataset is in `dataset/`.
+
 This is an LLM tool-use agent. For each marketing request it:
 - retrieves the client's brief, case scopes, delivery and outcome reports, ad limits, completed A/B comparisons, video segment metrics and creatives, all filtered to the request's `as_of` cutoff;
 - decides which ads to fund, where and how much;
@@ -25,21 +27,34 @@ This is an LLM tool-use agent. For each marketing request it:
 
 A deterministic verifier checks every submitted plan and sends violations back to the agent until the plan is valid. An evaluator then grades every case and writes [`code/evaluation/evaluation.md`](code/evaluation/evaluation.md) and [`code/evaluation/usage_report.md`](code/evaluation/usage_report.md).
 
-## Repository layout
+## Final Run Results
 
-| Path | Contents |
+| Measure | Value |
 | --- | --- |
-| `code/main.py` | Entry point: runs the agent over a request file and writes `output.csv` |
-| `code/agent/` | Agent loop, tools, cutoff filtering, formulas, verifier, creative inspection, CSV writer, telemetry, system prompt |
-| `code/evaluation/` | Evaluator (`main.py`) and the final-run reports `evaluation.md` and `usage_report.md` |
-| `code/tests/` | Offline unit tests |
-| `code/validate_output.py` | Output-contract checker |
-| `code/cache/creatives.json` | Cached creative descriptions, so re-runs make no vision calls |
-| `code/requirements.txt`, `code/.env.example` | Dependencies and runtime configuration template |
-| `dataset/` | Supplied challenge inputs (synthetic) |
-| `CHALLENGE.md`, `problem_statement.md`, `SUBMISSION.md`, `AGENTS.md` | Challenge brief, contract and submission rules |
+| **Run state** | **500 / 500** cases accepted with zero verifier errors |
+| **CSV validation** | `code/validate_output.py` reports **0 problems** |
+| **Budget allocated** | **\$63,054** of \$70,136 total (**89.9%**): 351 fully allocated, 145 partial, 4 zero-allocation |
+| **Evaluation** | **154 PASS, 346 WARN, 0 FAIL**; evidence passes on all 500; mean **1.07** verification rounds |
+| **Sample calibration (35 non-example cases)** | Allocation sets **35 / 35**, amounts **34 / 35**, unallocated **35 / 35**, metric values **252 / 252** |
+| **Offline unit tests** | **68 passing** (~0.2 s, zero model calls) |
+| **Total API cost** | **\$23.92** (\$23.17 Sonnet + \$0.75 Haiku judge; **\$0.0478 / request**) |
 
-Not committed (git-ignored): `.env`, `output.csv`, `log.txt`, the submission archives and `code/runs/`, which holds the per-case agent traces. The traces for the scored run were submitted inside `code.zip` under `runs/final/`.
+*Zero-allocation cases (4):* each follows from a hard constraint in the request — a secondary-limit miss, an artwork rule, a negative projected net value, and an address mismatch in a locked creative.
+
+*Remaining gaps against worked plans:* fewer cited reports (66% of worked-plan citations present), `$0`-cap eligible scopes occasionally omitted from `decision_metrics`, extra creative suggestions, and rationales roughly 3x longer.
+
+*How the final run was produced:* the first attempt paused at 397 cases due to API credits and resumed for the remaining 103; 11 cases were re-run after two loop fixes (refusal retry, acceptance after acknowledged warnings); `case_452` was re-run once more after the evidence coverage warning was added. Earlier traces are retained locally under `code/runs/final/superseded/` and as `.failed.json` files (git-ignored).
+
+## Models & Settings
+
+| Role | Model | Setting |
+| --- | --- | --- |
+| Agent loop | `claude-sonnet-5-5` | adaptive thinking, effort `medium`, 6 parallel workers |
+| Creative inspection (on demand, cached) | `claude-sonnet-5-5` | adaptive thinking, effort `medium` |
+| Evaluator judge | `claude-haiku-5-5` | effort `low` |
+
+- **Overrides:** every value can be overridden via environment variables (`code/.env.example`, `code/agent/config.py`).
+- **Calibration history:** initially calibrated with `claude-opus-5-5` at effort `high` (matched **34 / 35** non-example sample allocation sets). Switched to `claude-sonnet-5-5` at `medium` to keep the 500-case run near \$25; Sonnet matched **25 / 25** allocation sets on the re-run sample cases.
 
 ## Setup
 
@@ -73,19 +88,17 @@ Then validate the CSV and build the reports:
 .venv/bin/python code/evaluation/main.py --run-id final --output output.csv --requests dataset/marketing_requests.csv
 ```
 
-`code/validate_output.py` checks that `output.csv`:
+`code/validate_output.py` exits `0` when `output.csv`:
 - is UTF-8 with LF line endings;
-- has the exact header, one record per request and unique case ids that match the request file;
-- has JSON cells that are compact, single-line arrays of objects;
-- has a numeric unallocated amount and a non-empty rationale on every row;
+- has the exact header, one row per request, and unique case IDs matching the request file;
+- has compact, single-line JSON arrays of objects in JSON cells;
+- has a numeric unallocated amount and non-empty rationale on every row;
 - satisfies `unallocated = budget - allocations`, with allocations within budget.
 
-It exits 0 when the file is clean.
-
 `code/evaluation/main.py` options:
-- `--no-judge` skips the Haiku judge and makes no API calls.
-- `--compare dataset/sample_output.csv` adds a calibration section against the worked sample plans. Use it with the sample request file.
-- `--usage-only` rebuilds only `code/evaluation/usage_report.md` from `code/runs/<run-id>/usage.jsonl`. It skips the evaluation, leaves `evaluation.md` untouched and makes no API calls.
+- `--no-judge` — skips the Haiku judge (zero API calls).
+- `--compare dataset/sample_output.csv` — adds a calibration section against worked sample plans (use with the sample request file).
+- `--usage-only` — rebuilds only `code/evaluation/usage_report.md` from `code/runs/<run-id>/usage.jsonl` (zero API calls, leaves `evaluation.md` untouched).
 
 ### Checkpoints, resume and partial runs
 
@@ -100,11 +113,7 @@ It exits 0 when the file is clean.
 ```bash
 .venv/bin/python -m unittest discover -s code/tests -t code -v
 ```
-
-There are 68 standard-library `unittest` tests in `code/tests/`.
-- **No model calls:** the API client is replaced with an object that raises if used, and the agent-loop tests feed the loop a scripted sequence of model turns.
-- **Data:** they read the kickoff dataset read-only from `dataset/`, or from `TEST_DATA_DIR`, and skip when it is absent.
-- **Runtime:** about 0.2 s.
+68 standard-library `unittest` tests in `code/tests/` run in **~0.2 s** with **zero model calls** (the API client raises if invoked; loop tests replay scripted model turns). Tests read `dataset/` (or `TEST_DATA_DIR`) read-only and skip if absent.
 
 | File | Covers |
 | --- | --- |
@@ -114,17 +123,6 @@ There are 68 standard-library `unittest` tests in `code/tests/`.
 | `test_writer.py` | `plan_for_output` fallback for every non-clean ending; compact single-line rows; header and LF |
 | `test_loop_coverage.py` | Coverage warning is raised, delivered and cleared; no warning when every eligible scope was examined; acceptance once warnings are acknowledged; errors returned as error results; refusal retry |
 | `test_evaluator.py` | Quote pairing, timestamps inside quotes ignored, quotes found in any ad of the campaign, invented quotes still flagged; usage-report notes name the models actually called, with fallback and judge-pass counts |
-
-## Models and settings
-
-| Role | Model | Setting |
-| --- | --- | --- |
-| Agent loop | `claude-sonnet-5-5` | adaptive thinking, effort `medium`, 6 parallel workers |
-| Creative inspection (on demand, cached) | `claude-sonnet-5-5` | adaptive thinking, effort `medium` |
-| Evaluator judge | `claude-haiku-5-5` | effort `low` |
-
-- **Overrides:** every value can be overridden through the environment (see `code/.env.example` and `code/agent/config.py`).
-- **Calibration history:** the agent was first calibrated with `claude-opus-5-5` at effort `high`, which matched 34/35 non-example sample allocation sets. It was then switched to Sonnet 5.5 at medium to keep the 500-case run near $25. On the re-run sample cases, Sonnet matched 25/25 allocation sets.
 
 ## How it works
 
@@ -212,25 +210,25 @@ Each case gets PASS / WARN / FAIL per axis and overall, with a reason and the to
 - **Objective-fit check:** it ranks options on the numbers only. It cannot apply a request's own projection formula, read artwork or wording rules in limit reasons, or see what a creative shows. For example, three of the four zero-allocation cases (case_470, case_513, case_639) carry an "unfunded better option" warning, but each zero allocation follows from a hard requirement in the request.
 - **Judge:** most WARN verdicts come from the Haiku judge, which proved noisy during calibration.
 
-## Final run results
+## Repository Layout
 
-- **Run state:** 500/500 cases accepted with no verifier errors.
-- **Validation:** `code/validate_output.py` reports 0 problems.
-- **Spend:** $63,054 of the $70,136 total budget is allocated (89.9%).
-  - 351 cases are fully allocated and 145 partly, mostly where scope and ad caps sum to less than the budget.
-  - 4 cases allocate nothing: a secondary-limit miss, an artwork rule, a negative projected net value, and an address mismatch in a locked creative.
-- **Evaluation:** 154 PASS, 346 WARN, 0 FAIL. Evidence passes on all 500; mean 1.07 verification rounds.
-- **Sample calibration (35 non-example cases):** allocation sets 35/35, amounts 34/35, unallocated 35/35, metric values on every listed pair 252/252.
-- **Remaining gaps against the worked plans:**
-  - fewer cited reports than the worked plans (66% of their citations are present);
-  - `$0`-cap eligible scopes sometimes left out of `decision_metrics`;
-  - extra creative suggestions;
-  - rationales about 3x longer.
-- **How the final run was produced:**
-  - The first attempt stopped at 397 cases when API credits ran out; the remaining 103 were resumed.
-  - 11 cases were then re-run after two loop fixes (refusal retry, acceptance after acknowledged warnings).
-  - case_452 was re-run once more after the coverage warning was added.
-  - All earlier traces are kept locally under `code/runs/final/superseded/` and as `.failed.json` files (not committed).
+```text
+README.md                            this file
+CHALLENGE.md                         original challenge brief
+problem_statement.md                 full task contract
+SUBMISSION.md, AGENTS.md             submission and agent rules
+dataset/                             supplied synthetic inputs
+code/
+  main.py                            entry point (writes output.csv)
+  validate_output.py                 output-contract checker
+  requirements.txt, .env.example     dependencies and runtime env template
+  agent/                             loop, tools, data cutoffs, calc, verifier, creatives, writer, telemetry, system prompt
+  evaluation/                        evaluator (main.py), evaluation.md, usage_report.md
+  cache/creatives.json               cached creative descriptions
+  tests/                             68 offline unittest tests
+```
+
+Not committed (git-ignored): `.env`, `output.csv`, `log.txt`, submission archives, and `code/runs/` (scored-run traces were submitted inside `code.zip` under `runs/final/`).
 
 ## Cost and nondeterminism
 
