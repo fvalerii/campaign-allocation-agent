@@ -2,6 +2,12 @@
 
 My solution to the HackerRank Orchestrate December 2026 challenge "Are the Campaigns Working?". The original challenge brief is in [`CHALLENGE.md`](CHALLENGE.md) and the full contract in [`problem_statement.md`](problem_statement.md). The supplied synthetic dataset is in `dataset/`.
 
+
+<p align="center">
+  <img src="./assets/hackerrank_certificate.png" alt="HackerRank Orchestrate Certificate" width="600"/>
+</p>
+*HackerRank Orchestrate Hackathon (December 2026) (Ranked 542 / 4.448)*
+
 This is an LLM tool-use agent. For each marketing request it:
 - retrieves the client's brief, case scopes, delivery and outcome reports, ad limits, completed A/B comparisons, video segment metrics and creatives, all filtered to the request's `as_of` cutoff;
 - decides which ads to fund, where and how much;
