@@ -14,7 +14,7 @@ My solution to the HackerRank Orchestrate December 2026 challenge "Are the Campa
 <p align="center">
   <img src="./assets/hackerrank_certificate.png" alt="HackerRank Orchestrate Certificate" width="600"/>
 </p>
-*HackerRank Orchestrate Hackathon (December 2026) Bronze Medal (Ranked 542 / 4.448)*
+*HackerRank Orchestrate Hackathon (December 2026) - Bronze Medal (Ranked 542 / 4.448)*
 
 ---
 
